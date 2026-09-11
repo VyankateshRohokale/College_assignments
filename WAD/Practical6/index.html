@@ -1,35 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-<title>
-JavaScript Form Validation
-</title>
+    <title>Document</title>
 </head>
+
 <body>
-<h1>
-</h1>
-Student Registration Form
-<form onsubmit="return validateForm()">
-<label>
-Name:
-</label>
-<input type="text" id="name">
-<br><br>
-<label>
-Email:
-</label>
-<input type="text" id="email">
-<br><br>
-<label>
-Mobile Number:
-</label>
-<input type="text" id="mobile">
-<br><br>
-<button type="submit">
-Submit
-</button>
-</form>
-<p id="message"></p>
-<script src="script.js"></script>
+
+    <h1>Welcome to Login Page</h1>
+
+    <table>
+        <tr>
+            <td>Username</td>
+            <td><input type="text" id="userId"></td>
+        </tr>
+
+        <tr>
+            <td>Password</td>
+            <td><input type="password" id="pwd"></td>
+        </tr>
+
+        <tr>
+            <td></td>
+            <td><button type="button" onclick="verifyDetails()">Submit</button></td>
+        </tr>
+    </table>
+
+    <p id="message"></p>
+
+    <script>
+        function verifyDetails() {
+            var userid = document.getElementById("userId").value;
+            var password = document.getElementById("pwd").value;
+
+            if (userid === "piyush" && password === "123@") {
+                alert("Valid User");
+                document.getElementById("message").innerHTML = "Valid User";
+            } else {
+                alert("InValid User");
+                document.getElementById("message").innerHTML = "InValid User";
+            }
+        }
+    </script>
+
 </body>
+
 </html>

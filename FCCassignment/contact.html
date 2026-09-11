@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - LearnHub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container nav-container">
+        <h1 class="logo">LearnHub</h1>
+
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="courses.html">Courses</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+    <section class="page-banner">
+        <div class="container">
+            <p class="tagline">GET IN TOUCH</p>
+            <h2>Contact Us</h2>
+            <p>Have a question? Send us a message.</p>
+        </div>
+    </section>
+
+    <section class="contact-section">
+        <div class="container contact-grid">
+
+            <article class="contact-info">
+                <p class="tagline">CONTACT INFORMATION</p>
+                <h2>Let's Start Learning</h2>
+
+                <p>
+                    Fill out the form and our team will get back
+                    to you as soon as possible.
+                </p>
+
+                <div class="contact-item">
+                    <strong>📧 Email</strong>
+                    <p>learnhub@example.com</p>
+                </div>
+
+                <div class="contact-item">
+                    <strong>📞 Phone</strong>
+                    <p>+91 98765 43210</p>
+                </div>
+
+                <div class="contact-item">
+                    <strong>📍 Location</strong>
+                    <p>Pune, Maharashtra</p>
+                </div>
+            </article>
+
+            <form class="contact-form">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your name"
+                        required
+                        minlength="3"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter your phone number"
+                        pattern="[0-9]{10}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="course">Select Course</label>
+                    <select id="course" name="course" required>
+                        <option value="">Choose a course</option>
+                        <option value="html-css">HTML & CSS</option>
+                        <option value="responsive">Responsive Web Design</option>
+                        <option value="javascript">JavaScript Basics</option>
+                        <option value="full-stack">Full Stack Development</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="5"
+                        placeholder="Write your message"
+                        required
+                        minlength="10"
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="btn primary-btn">
+                    Submit
+                </button>
+
+            </form>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="container footer-content">
+        <p>© 2026 LearnHub. All Rights Reserved.</p>
+
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="courses.html">Courses</a>
+            <a href="contact.html">Contact</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

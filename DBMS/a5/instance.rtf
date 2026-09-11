@@ -1,0 +1,249 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 CREATE TABLE Institute (\
+    institute_id INT PRIMARY KEY,\
+    institute_name VARCHAR(100),\
+    city VARCHAR(50)\
+);\
+\
+CREATE TABLE Department (\
+    dept_id INT PRIMARY KEY,\
+    dept_name VARCHAR(100),\
+    institute_id INT,\
+    FOREIGN KEY (institute_id) REFERENCES Institute(institute_id)\
+);\
+\
+CREATE TABLE Libraries (\
+    library_id INT PRIMARY KEY,\
+    library_name VARCHAR(100),\
+    institute_id INT,\
+    city VARCHAR(50),\
+    FOREIGN KEY (institute_id) REFERENCES Institute(institute_id)\
+);\
+\
+CREATE TABLE Student (\
+    student_id INT PRIMARY KEY,\
+    student_name VARCHAR(100),\
+    dept_id INT,\
+    FOREIGN KEY (dept_id) REFERENCES Department(dept_id)\
+);\
+\
+CREATE TABLE Staff (\
+    staff_id INT PRIMARY KEY,\
+    staff_name VARCHAR(100),\
+    dept_id INT,\
+    salary DECIMAL(10,2),\
+    FOREIGN KEY (dept_id) REFERENCES Department(dept_id)\
+);\
+\
+CREATE TABLE Author (\
+    author_id INT PRIMARY KEY,\
+    author_name VARCHAR(100)\
+);\
+\
+CREATE TABLE Publisher (\
+    publisher_id INT PRIMARY KEY,\
+    publisher_name VARCHAR(100)\
+);\
+\
+CREATE TABLE Seller (\
+    seller_id INT PRIMARY KEY,\
+    seller_name VARCHAR(100),\
+    city VARCHAR(50)\
+);\
+\
+CREATE TABLE Book (\
+    bid INT PRIMARY KEY,\
+    book_name VARCHAR(150),\
+    author_id INT,\
+    publisher_id INT,\
+    dept_id INT,\
+    price DECIMAL(10,2),\
+    FOREIGN KEY (author_id) REFERENCES Author(author_id),\
+    FOREIGN KEY (publisher_id) REFERENCES Publisher(publisher_id),\
+    FOREIGN KEY (dept_id) REFERENCES Department(dept_id)\
+);\
+\
+CREATE TABLE Library_Book (\
+    library_id INT,\
+    bid INT,\
+    copies INT,\
+    PRIMARY KEY (library_id, bid),\
+    FOREIGN KEY (library_id) REFERENCES Libraries(library_id),\
+    FOREIGN KEY (bid) REFERENCES Book(bid)\
+);\
+\
+CREATE TABLE Purchase (\
+    purchase_id INT PRIMARY KEY,\
+    library_id INT,\
+    bid INT,\
+    seller_id INT,\
+    quantity INT,\
+    total_cost DECIMAL(10,2),\
+    purchase_date DATE,\
+    FOREIGN KEY (library_id) REFERENCES Libraries(library_id),\
+    FOREIGN KEY (bid) REFERENCES Book(bid),\
+    FOREIGN KEY (seller_id) REFERENCES Seller(seller_id)\
+);\
+\
+CREATE TABLE Issue_Book (\
+    issue_id INT PRIMARY KEY,\
+    bid INT,\
+    student_id INT,\
+    staff_id INT,\
+    issue_date DATE,\
+    FOREIGN KEY (bid) REFERENCES Book(bid),\
+    FOREIGN KEY (student_id) REFERENCES Student(student_id),\
+    FOREIGN KEY (staff_id) REFERENCES Staff(staff_id)\
+);\
+\
+INSERT INTO Institute VALUES\
+(1, 'SIT', 'Pune'),\
+(2, 'SITM', 'Pune'),\
+(3, 'SSBS', 'Pune'),\
+(4, 'SLS', 'Pune'),\
+(5, 'SSLA', 'Pune'),\
+(6, 'SIBM', 'Pune'),\
+(7, 'SIOM', 'Nashik'),\
+(8, 'SCHC', 'Pune');\
+\
+\
+\
+INSERT INTO Department VALUES\
+(101, 'CS', 1),\
+(102, 'IT', 1),\
+(103, 'E&TC', 2),\
+(104, 'MBA', 3),\
+(105, 'Law', 4),\
+(106, 'Law', 5),\
+(107, 'Management', 6),\
+(108, 'Operations', 7),\
+(109, 'Healthcare', 8);\
+\
+INSERT INTO Libraries VALUES\
+(1, 'SIT Library', 1, 'Pune'),\
+(2, 'SITM Library', 2, 'Pune'),\
+(3, 'SSBS Library', 3, 'Pune'),\
+(4, 'SLS Library', 4, 'Pune'),\
+(5, 'SSLA Library', 5, 'Pune'),\
+(6, 'SIBM Library', 6, 'Pune'),\
+(7, 'SIOM Library', 7, 'Nashik'),\
+(8, 'SCHC Library', 8, 'Pune');\
+\
+\
+INSERT INTO Student VALUES\
+(201, 'Mayank', 102),\
+(202, 'Shivani', 101),\
+(203, 'Rahul', 102),\
+(204, 'Priya', 102),\
+(205, 'Amit', 103),\
+(206, 'Neha', 101);\
+\
+\
+INSERT INTO Staff VALUES\
+(301, 'Sanjay', 101, 45000),\
+(302, 'Sneha', 102, 55000),\
+(303, 'Suresh', 105, 60000),\
+(304, 'Shweta', 106, 70000),\
+(305, 'Ramesh', 103, 80000),\
+(306, 'Sunita', 107, 65000),\
+(307, 'Anil', 101, 40000),\
+(308, 'Vijay', 102, 75000);\
+\
+INSERT INTO Author VALUES\
+(401, 'Brian Kernighan'),\
+(402, 'Ken Thompson'),\
+(403, 'Ken Coel'),\
+(404, 'Shivam Kapoor'),\
+(405, 'Dennis Ritchie'),\
+(406, 'James Gosling');\
+\
+INSERT INTO Publisher VALUES\
+(501, 'Tata McGraw Hill'),\
+(502, 'Wiley Publications'),\
+(503, 'Technical Publications'),\
+(504, 'Pearson'),\
+(505, 'Oxford Publications');\
+\
+INSERT INTO Seller VALUES\
+(601, 'College Book Store', 'Pune'),\
+(602, 'Pragati Books Store', 'Pune'),\
+(603, 'Modern Book House', 'Pune'),\
+(604, 'Nashik Book Store', 'Nashik'),\
+(605, 'Knowledge Books', 'Mumbai');\
+\
+INSERT INTO Book VALUES\
+(4444, 'The C Programming Language', 401, 501, 101, 650),\
+(453, 'Computer Networks', 405, 504, 101, 750),\
+(1001, 'UNIX Programming', 402, 501, 101, 550),\
+(1002, 'Database Management Systems', 403, 504, 102, 800),\
+(1003, 'Advanced Java Programming', 404, 502, 101, 900),\
+(1004, 'Digital Electronics', 405, 503, 103, 450),\
+(1005, 'Data Structures', 401, 501, 101, 700),\
+(1006, 'Operating Systems', 402, 504, 101, 600),\
+(1007, 'Management Principles', 406, 505, 104, 400),\
+(1008, 'Law and Society', 404, 502, 105, 550),\
+(1009, 'Technical Mathematics', 403, 503, 103, 300);\
+\
+INSERT INTO Library_Book VALUES\
+(1, 4444, 5),\
+(1, 453, 2),\
+(1, 1001, 4),\
+(1, 1002, 2),\
+(1, 1003, 3),\
+(1, 1004, 1),\
+(1, 1005, 6),\
+(1, 1006, 2),\
+\
+(2, 1004, 5),\
+(2, 1009, 2),\
+\
+(3, 1007, 5),\
+(3, 1008, 3),\
+(3, 1003, 2),\
+\
+(4, 1008, 4),\
+\
+(5, 1008, 5),\
+\
+(6, 1007, 6),\
+(6, 1002, 4),\
+\
+(7, 1007, 3),\
+\
+(8, 1005, 2);\
+\
+INSERT INTO Purchase VALUES\
+(701, 1, 4444, 601, 5, 3250, '2026-01-10'),\
+(702, 1, 453, 603, 2, 1500, '2026-02-15'),\
+(703, 1, 1004, 601, 1, 450, '2026-03-20'),\
+(704, 1, 1009, 602, 3, 900, '2026-04-10'),\
+\
+(705, 3, 1007, 601, 5, 2000, '2026-01-25'),\
+(706, 3, 1008, 602, 3, 1650, '2026-02-20'),\
+(707, 3, 1003, 602, 2, 1800, '2026-03-15'),\
+\
+(708, 6, 1007, 603, 6, 2400, '2026-12-05'),\
+(709, 6, 1002, 601, 4, 3200, '2026-12-20'),\
+\
+(710, 7, 1007, 604, 3, 1200, '2026-06-10'),\
+(711, 8, 1005, 602, 2, 1400, '2026-07-15'),\
+(712, 2, 1004, 601, 5, 2250, '2026-08-12');\
+\
+INSERT INTO Issue_Book VALUES\
+(801, 4444, 201, NULL, '2026-01-15'),\
+(802, 1001, 201, NULL, '2026-02-10'),\
+(803, 453, 202, NULL, '2026-03-12'),\
+(804, 1002, 203, NULL, '2026-04-15'),\
+(805, 1004, 205, NULL, '2026-05-10'),\
+\
+(806, 1008, NULL, 303, '2026-02-05'),\
+(807, 1008, NULL, 304, '2026-03-18'),\
+(808, 4444, NULL, 302, '2026-04-20'),\
+(809, 453, NULL, 305, '2026-05-25'),\
+(810, 1005, NULL, 301, '2026-06-12');}
