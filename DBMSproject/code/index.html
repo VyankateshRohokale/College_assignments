@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cafe Compass | Find your cafe</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23fffdfb' stroke='%238a7280' stroke-width='3'/%3E%3Cpath d='M32 12l8 20h-16z' fill='%23f1b5c4' stroke='%238a7280' stroke-width='2.5' stroke-linejoin='round' transform='rotate(35 32 32)'/%3E%3Cpath d='M32 52l8-20h-16z' fill='%23cfc2e8' stroke='%238a7280' stroke-width='2.5' stroke-linejoin='round' transform='rotate(35 32 32)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Pure CSS3 dark mode toggle (no JavaScript) -->
+  <input type="checkbox" id="darkToggle" class="mode-input">
+  <label for="darkToggle" class="mode-label" aria-label="Toggle dark mode"></label>
+
+  <header>
+    <span class="hrt a"></span><span class="hrt b"></span><span class="hrt c"></span><span class="hrt d"></span>
+    <h1 class="logo" aria-label="Cafe Compass">
+      <span class="cafe">cafe</span>
+      <span class="word">C<svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="m-ring" cx="32" cy="32" r="28"/>
+        <circle class="m-dash" cx="32" cy="32" r="21"/>
+        <path class="m-tick" d="M32 8v5M32 51v5M8 32h5M51 32h5"/>
+        <g transform="rotate(35 32 32)"><path class="m-n" d="M32 13l8 19H24z"/><path class="m-s" d="M32 51l8-19H24z"/></g>
+        <circle class="m-dot" cx="32" cy="32" r="4"/>
+      </svg>mpass</span>
+    </h1>
+    <p class="tagline">Search, match and save the sweetest cafes around Pune</p>
+  </header>
+
+  <nav id="nav">
+    <a href="#/" data-r="home">Discover</a>
+    <a href="#/leaderboards" data-r="boards">Leaderboards</a>
+    <a href="#/offers" data-r="offers">Offers</a>
+    <a href="#/me" data-r="me">My Diary</a>
+  </nav>
+
+  <main id="v"></main>
+
+  <footer>
+    <p>&copy; 2026 Cafe Compass. Powered by the Cafe_Compass database.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

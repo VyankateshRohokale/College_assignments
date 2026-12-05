@@ -1,0 +1,26 @@
+name: SkillGuard
+description: Scan AI agent skills and MCP server configs for security risks.
+inputs:
+  path:
+    description: Skill folder, MCP config or file to scan.
+    default: "."
+  fail-on:
+    description: Fail the job if any finding is at or above this severity (low, medium, high, critical).
+    default: high
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install SkillGuard
+      shell: bash
+      run: pip install "$GITHUB_ACTION_PATH"
+    - name: Scan
+      shell: bash
+      env:
+        SG_PATH: ${{ inputs.path }}
+        SG_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -o pipefail
+        skillguard scan "$SG_PATH" --format md --fail-on "$SG_FAIL_ON" | tee -a "$GITHUB_STEP_SUMMARY"

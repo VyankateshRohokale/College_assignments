@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillguard"
+version = "0.1.0"
+description = "Static security scanner for AI agent skills and MCP server configs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Vyankatesh Rohokale" },
+  { name = "Bhoomi Rai" },
+  { name = "Shreyanshi Singh" },
+]
+dependencies = ["PyYAML>=6.0", "scikit-learn>=1.3"]
+
+[project.optional-dependencies]
+gui = ["Flask>=3.0"]
+dev = ["pytest>=8", "Flask>=3.0"]
+
+[project.scripts]
+skillguard = "skillguard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+skillguard = ["data/*.txt", "web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fakemediachecker"
+version = "0.1.0"
+description = "Offline heuristic checker for signs of image/video manipulation"
+requires-python = ">=3.10"
+authors = [
+  {name = "Vyankatesh Rohokale"},
+  {name = "Bhoomi Rai"},
+  {name = "Shreyanshi Singh"},
+]
+maintainers = [
+  {name = "Vyankatesh Rohokale"},
+  {name = "Bhoomi Rai"},
+  {name = "Shreyanshi Singh"},
+]
+dependencies = ["numpy", "pillow", "scikit-learn", "flask", "opencv-python-headless"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+fmc = "fmc.cli:main"
+
+[tool.setuptools]
+packages = ["fmc"]
+
+[tool.setuptools.package-data]
+fmc = ["templates/*.html", "static/*", "model/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

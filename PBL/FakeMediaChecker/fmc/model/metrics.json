@@ -1,0 +1,33 @@
+{
+  "holdout_mixed": {
+    "n": 180,
+    "model_accuracy": 0.761,
+    "model_auc": 0.798,
+    "rule_auc": 0.644,
+    "rule_best_threshold": 30,
+    "rule_accuracy_at_best_threshold": 0.65
+  },
+  "holdout_fraction_flagged_by_kind": {
+    "authentic": 0.192,
+    "copy_move": 0.815,
+    "retouch": 0.6,
+    "splice": 0.69
+  },
+  "train_proc_test_photo": {
+    "n": 300,
+    "model_accuracy": 0.56,
+    "model_auc": 0.584,
+    "rule_auc": 0.608,
+    "rule_best_threshold": 12,
+    "rule_accuracy_at_best_threshold": 0.617
+  },
+  "train_photo_test_proc": {
+    "n": 300,
+    "model_accuracy": 0.53,
+    "model_auc": 0.59,
+    "rule_auc": 0.666,
+    "rule_best_threshold": 28,
+    "rule_accuracy_at_best_threshold": 0.64
+  },
+  "note": "Synthetic data only (2 sample photos + procedural images, tamper types: splice, copy-move, retouch). Not real-world accuracy."
+}

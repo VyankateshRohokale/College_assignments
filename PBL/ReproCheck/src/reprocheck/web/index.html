@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReproCheck: will your research code run on someone else's computer?</title>
+<meta name="description" content="ReproCheck reads a Python research project or Jupyter notebook and lists what would stop another person reproducing the results. It runs locally and never executes your code.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#scanner">Skip to the checker</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="ReproCheck home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-flask" d="M12 3h8M13 3v8l-7 14a2.5 2.5 0 0 0 2.2 3.6h15.6A2.5 2.5 0 0 0 26 25l-7-14V3"/><path class="mark-tick" d="M11.5 21.5l3.3 3.3 6-6.8"/></svg>
+      <span>ReproCheck</span>
+    </a>
+    <p class="privacy"><span class="dot"></span>Runs on this computer. Your code is read, never run.</p>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">Reproducibility checker for research code</p>
+      <h1>Will your code run on <em>someone else's</em> computer?</h1>
+      <p class="lead">Scientists share code that fails on other machines: a missing package, a file path that only exists on one laptop, a notebook that only works if you run its cells in a secret order.</p>
+      <p class="lead">ReproCheck reads your project <strong>before anyone tries to run it</strong> and tells you exactly what would break, line by line, with how to fix it.</p>
+      <div class="cta">
+        <a class="btn primary" href="#scanner">Check a project</a>
+        <button class="btn ghost" id="heroSample" type="button">See an example report</button>
+      </div>
+    </div>
+
+    <figure class="mock" aria-label="Illustration of a ReproCheck report">
+      <div class="mock-bar"><span></span><span></span><span></span><b>messy_lab / analysis.py</b></div>
+      <ul class="mock-rows">
+        <li class="bad"><i>✕</i><div><code>/Users/jane/…/patients.csv</code><small>This path only exists on one laptop</small></div></li>
+        <li class="bad"><i>✕</i><div><code>train_test_split(…)</code><small>No random_state, so the split changes every run</small></div></li>
+        <li class="bad"><i>✕</i><div><code>cell 3 ran before cell 1</code><small>Hidden state in the notebook</small></div></li>
+        <li class="good"><i>✓</i><div><code>requirements.txt</code><small>Every package is pinned</small></div></li>
+      </ul>
+      <div class="mock-score"><span class="ring"></span><div><b>23 / 100</b><small>Unlikely to reproduce</small></div></div>
+      <figcaption>Example report. Illustration only.</figcaption>
+      <button class="replay" id="replay" type="button">Replay</button>
+    </figure>
+  </section>
+
+  <section class="steps wrap" aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <ol class="step-grid">
+      <li><span class="num">1</span><h3>Give it your project</h3><p>Type the folder path, drop a zip, or drop a single script or notebook.</p></li>
+      <li><span class="num">2</span><h3>It reads, never runs</h3><p>ReproCheck parses your Python files and notebooks like a proofreader. Nothing is executed and nothing leaves your computer.</p></li>
+      <li><span class="num">3</span><h3>Get a score and a fix list</h3><p>A 0 to 100 reproducibility score, the fixes that matter most first, and the exact line for every problem.</p></li>
+    </ol>
+  </section>
+
+  <section id="scanner" class="scanner wrap" aria-labelledby="scan-h">
+    <div class="panel">
+      <h2 id="scan-h">Check a project</h2>
+      <div class="tabs" role="tablist" aria-label="How to provide the project">
+        <button role="tab" id="tab-path" aria-selected="true" aria-controls="pane-path" class="tab on" type="button">Folder path</button>
+        <button role="tab" id="tab-up" aria-selected="false" aria-controls="pane-up" class="tab" type="button">Upload or drop</button>
+        <span class="tab-slider" aria-hidden="true"></span>
+      </div>
+
+      <div id="pane-path" role="tabpanel" aria-labelledby="tab-path">
+        <label class="hint" for="pathInput">Full path to a project folder, a .py script or a .ipynb notebook on this computer</label>
+        <form id="pathForm" class="row" autocomplete="off">
+          <input id="pathInput" type="text" placeholder="~/research/my-project" spellcheck="false">
+          <button class="btn primary" id="scanBtn" type="submit"><span class="spin" aria-hidden="true"></span><span class="lbl">Check</span></button>
+        </form>
+      </div>
+
+      <div id="pane-up" role="tabpanel" aria-labelledby="tab-up" hidden>
+        <label class="drop" id="drop" for="fileInput" tabindex="0">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 20h14"/></svg>
+          <strong>Drop a .zip, .py or .ipynb here</strong>
+          <span id="dropName">or click to choose a file (up to 20 MB)</span>
+        </label>
+        <input id="fileInput" type="file" accept=".zip,.py,.ipynb" hidden>
+      </div>
+
+      <div class="samples">
+        <span class="hint">Try a sample project:</span>
+        <div id="chips" class="chips"></div>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <section id="results" class="results" hidden aria-live="polite">
+      <div class="res-head">
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 120 70" role="img" aria-label="Reproducibility score">
+            <path class="g-track" d="M10 62 A50 50 0 0 1 110 62" pathLength="100"/>
+            <path class="g-arc" id="gArc" d="M10 62 A50 50 0 0 1 110 62" pathLength="100"/>
+          </svg>
+          <div class="g-num"><b id="gNum">0</b><small>out of 100</small></div>
+        </div>
+        <div class="res-meta">
+          <p class="rating" id="rating"></p>
+          <p class="target" id="target"></p>
+          <p class="sub" id="sub"></p>
+          <div class="counts" id="counts"></div>
+        </div>
+      </div>
+      <div id="notes"></div>
+
+      <div id="fixBox" class="fixbox">
+        <h3>Top fixes, most points first</h3>
+        <ol id="fixList"></ol>
+      </div>
+
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search findings, files or rule ids" aria-label="Search findings">
+        <select id="family" aria-label="Filter by area"><option value="">All areas</option></select>
+        <button class="btn ghost small" id="expJson" type="button">Export JSON</button>
+        <button class="btn ghost small" id="expMd" type="button">Export Markdown</button>
+      </div>
+      <p id="showing" class="showing"></p>
+      <div id="findings" class="findings"></div>
+    </section>
+  </section>
+
+  <section class="checks wrap" aria-labelledby="chk">
+    <h2 id="chk">What it checks</h2>
+    <p class="section-lead" id="gridLead">Hover or tap a card to see why it matters.</p>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section class="notes wrap">
+    <div class="note-card">
+      <h2>How to read the score</h2>
+      <p><b>90 to 100:</b> Reproducible. <b>70 to 89:</b> Needs work. <b>Below 70:</b> Unlikely to reproduce. Each finding takes off points by severity (high 12, medium 6, low 2), and one rule can never take off more than 18, so a single repeated mistake cannot sink a project.</p>
+    </div>
+    <div class="note-card warn">
+      <h2>Read this first: what it cannot do</h2>
+      <ul>
+        <li>It is a <b>static check</b>. It reads code but never runs it, so it cannot prove your project runs.</li>
+        <li>It only understands <b>Python</b> and Jupyter notebooks, not R, MATLAB or Julia.</li>
+        <li>It cannot judge whether your <b>science is correct</b>, only whether others could rerun it.</li>
+        <li>It uses heuristics, so it can <b>miss</b> problems and sometimes <b>flag</b> harmless code. Treat each finding as a prompt to look, not a verdict.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p>ReproCheck is a student project from Symbiosis Institute of Technology, Pune (PBL 1, 2026-27). Everything runs locally.</p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

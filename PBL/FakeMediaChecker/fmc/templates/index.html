@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FakeMediaChecker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1626'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23eaf0f8' stroke-width='2.6'/%3E%3Cpath d='M19.5 19.5 26 26' stroke='%23eaf0f8' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10.5 14.5l2.5 2.5 4.5-5' fill='none' stroke='%23f5a524' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head><body>
+
+<header class="bar noprint">
+  <a class="brand" href="/" aria-label="FakeMediaChecker home">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="13" cy="13" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M19.5 19.5 27 27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M9 14.5l3 3 5-6" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>FakeMediaChecker</span>
+  </a>
+  <span class="private">Private: runs on this computer</span>
+</header>
+
+<main class="wrap">
+
+<section class="hero noprint">
+  <div class="hero-copy">
+    <h1>Was this photo edited? Find out without uploading it anywhere.</h1>
+    <p class="lede">Checks whether a photo or video has been edited or faked, completely on your computer. Your file is never uploaded anywhere and is deleted right after the check.</p>
+  </div>
+
+  <form id="upload-form" class="drop-card" method="post" enctype="multipart/form-data">
+    <label class="drop" id="drop" for="file">
+      <span class="drop-empty" id="drop-empty">
+        <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="17" cy="19" r="3.4" fill="currentColor"/><path d="M8 35l10-9 7 6 6-5 9 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <strong>Drop a photo or video here</strong>
+        <span>or click to choose a file</span>
+      </span>
+      <span class="drop-ready" id="drop-ready" hidden>
+        <span class="thumb" id="thumb-box">
+          <img id="thumb" alt="Preview of the chosen file" hidden>
+          <svg id="thumb-video" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" hidden><rect x="6" y="10" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 18l11 6-11 6z" fill="currentColor"/></svg>
+          <svg id="thumb-file" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" hidden><path d="M12 6h17l9 9v27H12z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M29 6v9h9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+          <span class="scan" aria-hidden="true"></span>
+        </span>
+        <span class="fileinfo">
+          <b id="fname"></b>
+          <span id="fsize"></span>
+          <span class="change">Click to choose a different file</span>
+        </span>
+      </span>
+      <input id="file" type="file" name="file" accept="image/*,video/*">
+    </label>
+    <p id="client-error" class="err" role="alert"{% if not error %} hidden{% endif %}>{{ error or '' }}</p>
+    <div class="actions">
+      <button id="go" class="primary" type="submit" disabled><span class="btn-label">Analyse</span></button>
+      <span class="limits" id="status">JPG, PNG, WebP, BMP, TIFF, MP4, MOV, AVI, MKV or WebM, up to 80 MB</span>
+    </div>
+    {% if reference %}<p class="refnote">Also comparing against your local folder of original photos.</p>{% endif %}
+  </form>
+</section>
+
+<section id="result" class="result" aria-live="polite" hidden></section>
+
+<section class="how noprint">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><span class="step-n">1</span><div><h3>Drop a photo or video</h3><p>Pick a file from your computer. It stays here.</p></div></li>
+    <li><span class="step-n">2</span><div><h3>We run 6 forensic checks</h3><p>Each check looks for a different trace that editing leaves behind.</p></div></li>
+    <li><span class="step-n">3</span><div><h3>See a score and a heatmap</h3><p>A 0 to 100 score, plus a picture that marks the suspicious areas.</p></div></li>
+  </ol>
+</section>
+
+<section class="checks noprint">
+  <h2>What the six checks look for</h2>
+  <div class="check-grid">
+    <article><h3>Cloned regions</h3><p>Parts of the picture that were copied and pasted somewhere else in the same picture, for example to hide an object or duplicate a crowd.</p></article>
+    <article><h3>Compression traces</h3><p>Re-saves the photo and sees which areas react differently. Edited areas often have a different save history from the rest.</p></article>
+    <article><h3>JPEG tile pattern</h3><p>JPEG photos are cut into 8 by 8 pixel tiles. Pasted or resized areas often break the pattern the rest of the picture follows.</p></article>
+    <article><h3>Camera grain mismatch</h3><p>Every camera adds a faint grain. A patch whose grain looks different from its surroundings may have come from another photo.</p></article>
+    <article><h3>Editor tags in file info</h3><p>Reads the hidden details saved in the file, such as camera, date and software. Missing or contradictory details, or an editor's name, are clues.</p></article>
+    <article><h3>Match against known originals</h3><p>If you start the tool with a folder of original photos, it checks whether your file is a changed copy of one of them. Optional, and it works offline.</p></article>
+  </div>
+</section>
+
+<aside class="readme noprint" aria-labelledby="rf">
+  <h2 id="rf">Read this first</h2>
+  <ul>
+    <li>The score is a clue, not proof. It cannot tell you for certain that a file is real or fake.</li>
+    <li>A piece pasted in from a different photo can be missed, especially if both were saved the same way.</li>
+    <li>False alarms happen. Heavily compressed photos, such as ones forwarded through chat apps, can score higher than they should.</li>
+    <li>Videos are checked from a few sampled frames, so they are less reliable than photos.</li>
+  </ul>
+</aside>
+
+</main>
+<footer class="noprint">Runs on 127.0.0.1 only. Nothing is uploaded. Heuristic indicator, not proof of manipulation.</footer>
+
+{% if boot %}<script type="application/json" id="boot">{{ boot | tojson }}</script>{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

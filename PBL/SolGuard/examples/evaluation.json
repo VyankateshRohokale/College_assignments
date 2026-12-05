@@ -1,0 +1,56 @@
+{
+  "dataset": {
+    "samples": 162,
+    "templates": 54,
+    "vulnerable": 69,
+    "safe": 93,
+    "features": 31
+  },
+  "rule_based_detectors": {
+    "precision": 1.0,
+    "recall": 0.986,
+    "f1": 0.993,
+    "accuracy": 0.994
+  },
+  "cross_validation_group5": {
+    "logreg": {
+      "precision": 0.816,
+      "recall": 0.899,
+      "f1": 0.855,
+      "accuracy": 0.87
+    },
+    "gboost": {
+      "precision": 0.903,
+      "recall": 0.812,
+      "f1": 0.855,
+      "accuracy": 0.883
+    },
+    "forest": {
+      "precision": 0.754,
+      "recall": 0.667,
+      "f1": 0.708,
+      "accuracy": 0.765
+    }
+  },
+  "cross_validation_leave_one_template_out": {
+    "logreg": {
+      "precision": 0.844,
+      "recall": 0.942,
+      "f1": 0.89,
+      "accuracy": 0.901
+    },
+    "gboost": {
+      "precision": 0.898,
+      "recall": 0.768,
+      "f1": 0.828,
+      "accuracy": 0.864
+    },
+    "forest": {
+      "precision": 0.73,
+      "recall": 0.667,
+      "f1": 0.697,
+      "accuracy": 0.753
+    }
+  },
+  "note": "Small hand-written dataset authored alongside the detectors; scores are optimistic and are not a benchmark on real-world contracts."
+}

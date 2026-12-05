@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SolGuard: find security bugs in Solidity contracts</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3 27 8v8c0 6.2-4.4 10.6-11 13C9.4 26.6 5 22.2 5 16V8z%27 fill=%27%23201a40%27 stroke=%27%233ee0f0%27 stroke-width=%272%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to the scanner</a>
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="SolGuard home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3 27 8v8c0 6.2-4.4 10.6-11 13C9.4 26.600 5 22.200 5 16V8z" class="logo-shield"/>
+        <path d="M10 14h12M10 18h8" class="logo-lines"/>
+      </svg>
+      <span class="brand-name">SolGuard</span>
+    </a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#how">How it works</a>
+      <a href="#workspace">Scan a contract</a>
+      <a href="#catches">What it catches</a>
+    </nav>
+    <p class="privacy">Runs on this computer only. Your code is never uploaded.</p>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">See which lines of your smart contract an attacker could exploit</h1>
+        <p class="lede">Smart contracts hold real money and cannot be patched after they are deployed. SolGuard reads your Solidity code, points to the exact lines attackers could exploit, explains why in plain English and shows a fixed version.</p>
+        <div class="hero-actions">
+          <button id="heroScan" class="btn primary big" type="button">Scan the example bank contract</button>
+          <a class="btn ghost big" href="#workspace" id="heroOwn">Paste my own code</a>
+        </div>
+        <p class="hero-fine">Free, offline, and takes about a second. No account, no upload.</p>
+      </div>
+
+      <figure class="demo" aria-label="Example of what SolGuard finds in a bank contract">
+        <div class="demo-bar"><span class="demo-file">EtherBank.sol</span><span class="demo-state">Example scan</span></div>
+        <div class="demo-code" role="img" aria-label="Solidity withdraw function. Line 17 sends money before the balance is updated on line 19.">
+          <div class="dl"><span class="n">15</span><code>function withdraw(uint256 amount) external {</code></div>
+          <div class="dl"><span class="n">16</span><code>    require(balances[msg.sender] &gt;= amount);</code></div>
+          <div class="dl flag"><span class="n">17</span><code>    (bool sent, ) = msg.sender.call{value: amount}("");</code></div>
+          <div class="dl"><span class="n">18</span><code>    require(sent, "transfer failed");</code></div>
+          <div class="dl late"><span class="n">19</span><code>    balances[msg.sender] -= amount;</code></div>
+          <div class="dl"><span class="n">20</span><code>}</code></div>
+          <span class="beam" aria-hidden="true"></span>
+        </div>
+        <figcaption class="verdict">
+          <p class="v-find"><span class="badge high">High</span> <strong>Reentrancy on line 17.</strong> The money is sent before the balance goes down on line 19, so an attacker can call back in and withdraw again and again.</p>
+          <p class="v-fix"><span class="badge ok">Fix</span> Update the balance first, then send the money.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="section-title">How it works</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-n" aria-hidden="true">1</span>
+          <h3>Paste or pick a contract</h3>
+          <p>Paste Solidity code, upload a <code>.sol</code> file, or load one of the examples below.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">2</span>
+          <h3>SolGuard reads it, without running it</h3>
+          <p>Ten rule-based detectors look for known bug patterns. A small machine-learning model then rates how risky each flagged function looks.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">3</span>
+          <h3>Get the lines, the reason and a fix</h3>
+          <p>Risky lines are highlighted in your code. Each finding has a plain explanation, a likelihood score and a patched snippet you can copy.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="workspace" class="work" aria-labelledby="work-title">
+      <h2 id="work-title" class="section-title">Scan a contract</h2>
+
+      <div class="samples" aria-label="Example contracts">
+        <div class="sample-group">
+          <h3>Vulnerable examples <span class="muted">each one has a known bug</span></h3>
+          <div id="samplesBad" class="sample-grid" role="group" aria-label="Vulnerable examples"></div>
+        </div>
+        <div class="sample-group">
+          <h3>Safe examples <span class="muted">should come out clean</span></h3>
+          <div id="samplesGood" class="sample-grid" role="group" aria-label="Safe examples"></div>
+        </div>
+      </div>
+
+      <section class="toolbar" aria-label="Scan controls">
+        <label class="btn ghost" for="file">Upload a .sol file</label>
+        <input id="file" type="file" accept=".sol,text/plain" hidden>
+        <label class="check">
+          <input id="useMl" type="checkbox" checked>
+          <span>Add machine-learning score</span>
+        </label>
+        <span class="spacer"></span>
+        <button id="exportJson" class="btn ghost" type="button" disabled>Export JSON</button>
+        <button id="exportMd" class="btn ghost" type="button" disabled>Export Markdown</button>
+        <button id="scanBtn" class="btn primary" type="button"><span class="spin" aria-hidden="true"></span><span id="scanLabel">Scan contract</span> <kbd>Ctrl/Cmd+Enter</kbd></button>
+      </section>
+
+      <div class="grid">
+        <section class="panel source" aria-label="Source code">
+          <div class="panel-head">
+            <h3 id="fileName">contract.sol</h3>
+            <button id="toggleView" class="link" type="button" hidden>Edit source</button>
+          </div>
+          <div id="editorWrap" class="editor-wrap">
+            <div id="gutter" class="gutter" aria-hidden="true">1</div>
+            <textarea id="editor" wrap="off" spellcheck="false" autocomplete="off" aria-label="Solidity source"
+              placeholder="Paste Solidity code here, or pick an example above."></textarea>
+          </div>
+          <div id="viewer" class="viewer" hidden aria-label="Scanned source with highlighted lines"></div>
+        </section>
+
+        <section class="panel results" aria-label="Findings">
+          <div class="panel-head">
+            <h3>Findings</h3>
+            <span id="status" class="status" role="status"></span>
+          </div>
+          <div id="summaryRow" class="summary-row" hidden>
+            <div id="summary" class="summary"></div>
+            <button id="legendBtn" class="hint-btn" type="button" aria-expanded="false" aria-controls="legend" title="What do the levels mean?">?<span class="sr">What do the severity levels mean?</span></button>
+          </div>
+          <dl id="legend" class="legend" hidden>
+            <div><dt><span class="badge high">High</span></dt><dd>Attackers could steal funds or take control of the contract.</dd></div>
+            <div><dt><span class="badge medium">Medium</span></dt><dd>Can be abused under some conditions, or can silently break payments.</dd></div>
+            <div><dt><span class="badge low">Low</span></dt><dd>Poor practice that raises risk but is not directly exploitable.</dd></div>
+          </dl>
+          <div id="findings" class="findings">
+            <p class="empty">Pick an example or paste a contract, then press Scan. Findings appear here, and the matching lines light up in your code.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="catches" class="catches" aria-labelledby="catch-title">
+      <h2 id="catch-title" class="section-title">What it catches</h2>
+      <p class="section-lede">Ten bug patterns, described the way you would explain them to a classmate.</p>
+      <ul class="catch-grid">
+        <li><span class="dot high" aria-hidden="true"></span><h3>Reentrancy</h3><p>Sends money out before updating its own records, so a malicious contract can call back in and withdraw again.</p><span class="tag">High</span></li>
+        <li><span class="dot high" aria-hidden="true"></span><h3>tx.origin for permissions</h3><p>Checks who started the transaction instead of who is calling, so a trick contract can act as the owner.</p><span class="tag">High</span></li>
+        <li><span class="dot medium" aria-hidden="true"></span><h3>Ignored failed calls</h3><p>Does not check whether a payment or call worked, so a failure looks like a success.</p><span class="tag">Medium</span></li>
+        <li><span class="dot high" aria-hidden="true"></span><h3>Delegatecall to a chosen target</h3><p>Runs someone else's code with this contract's storage, and lets the caller pick whose code.</p><span class="tag">High</span></li>
+        <li><span class="dot high" aria-hidden="true"></span><h3>Anyone can self-destruct it</h3><p>A destroy function with no permission check lets a stranger delete the contract and take its balance.</p><span class="tag">High</span></li>
+        <li><span class="dot high" aria-hidden="true"></span><h3>Missing access control</h3><p>A public function changes the owner, drains the balance or mints tokens without checking who is calling.</p><span class="tag">High or medium</span></li>
+        <li><span class="dot medium" aria-hidden="true"></span><h3>Number overflow</h3><p>In older Solidity versions numbers wrap around, so 0 minus 1 becomes huge, unless SafeMath is used.</p><span class="tag">Medium or low</span></li>
+        <li><span class="dot medium" aria-hidden="true"></span><h3>Block time as randomness</h3><p>Uses the block timestamp for luck or exact deadlines, which miners can nudge.</p><span class="tag">Medium or low</span></li>
+        <li><span class="dot low" aria-hidden="true"></span><h3>Unpinned compiler version</h3><p>Does not fix the compiler version, so what you tested may not be what gets deployed.</p><span class="tag">Low</span></li>
+        <li><span class="dot high" aria-hidden="true"></span><h3>Loops that can get stuck</h3><p>Loops over a list that keeps growing, until it costs too much gas to finish and the contract freezes.</p><span class="tag">High or medium</span></li>
+      </ul>
+    </section>
+
+    <section class="note" aria-labelledby="note-title">
+      <h2 id="note-title">An honest first check, not an audit</h2>
+      <p>SolGuard is a heuristic scanner for learning and first-pass review. It never compiles or runs your code, does not follow imports, and only catches reentrancy through low-level <code>.call</code>. It can miss real bugs and flag safe code. The machine-learning score ranks findings; it is not proof. If a contract will hold real money, get a professional audit.</p>
+    </section>
+  </main>
+
+  <footer class="foot">SolGuard runs entirely on this computer. Nothing you paste is stored or sent anywhere.</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
