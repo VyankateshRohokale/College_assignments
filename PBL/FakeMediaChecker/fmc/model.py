@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-MODEL_PATH = Path(__file__).parent / "model" / "fmc_model.joblib"
+MODEL_PATH = Path(__file__).parent / "model" / "fmc_model.json"
 METRICS_PATH = Path(__file__).parent / "model" / "metrics.json"
 _cache = {}
 
@@ -73,7 +73,6 @@ def _metrics(clf, X, y, rule):
 
 
 def train(n_per_kind: int = 100, seed: int = 0, progress=print) -> dict:
-    import joblib
     progress(f"generating {4 * n_per_kind} mixed + {2 * 4 * (n_per_kind // 2)} per-source synthetic images ...")
     X, y, kinds, rule = make_dataset(n_per_kind, seed)
     rng = np.random.default_rng(seed)
@@ -91,19 +90,37 @@ def train(n_per_kind: int = 100, seed: int = 0, progress=print) -> dict:
     out["train_photo_test_proc"] = _metrics(_fit(Xp, yp), Xr, yr, rr)
     final = _fit(X, y)                      # ship the model trained on everything
     MODEL_PATH.parent.mkdir(exist_ok=True)
-    joblib.dump(final, MODEL_PATH)
+    MODEL_PATH.write_text(json.dumps(export_model(final)))
     out["note"] = ("Synthetic data only (2 sample photos + procedural images, tamper types: splice, copy-move, "
                    "retouch). Not real-world accuracy.")
     METRICS_PATH.write_text(json.dumps(out, indent=2))
     return out
 
 
+def export_model(clf) -> dict:
+    """The fitted trees as plain numbers. A pickled model only loads in the scikit-learn version that wrote it."""
+    p = float(clf.init_.class_prior_[1])
+    trees = [e.tree_ for e in clf.estimators_[:, 0]]
+    return {"init": float(np.log(p / (1 - p))), "learning_rate": clf.learning_rate,
+            "trees": [{"feature": t.feature.tolist(), "threshold": t.threshold.tolist(),
+                       "left": t.children_left.tolist(), "right": t.children_right.tolist(),
+                       "value": t.value[:, 0, 0].tolist()} for t in trees]}
+
+
+def model_probability(m: dict, x: list[float]) -> float:
+    """Walk every tree, add up the leaf values and squash the sum to 0..1 (same result as scikit-learn)."""
+    x = np.asarray(x, dtype=np.float32)
+    total = m["init"]
+    for t in m["trees"]:
+        i = 0
+        while t["left"][i] != -1:           # -1 marks a leaf
+            i = t["left"][i] if x[t["feature"][i]] <= t["threshold"][i] else t["right"][i]
+        total += m["learning_rate"] * t["value"][i]
+    return float(1 / (1 + np.exp(-total)))
+
+
 def predict_proba(sigs) -> float | None:
-    if "clf" not in _cache:
-        if not MODEL_PATH.exists():
-            _cache["clf"] = None
-        else:
-            import joblib
-            _cache["clf"] = joblib.load(MODEL_PATH)
-    clf = _cache["clf"]
-    return None if clf is None else float(clf.predict_proba([features(sigs)])[0, 1])
+    if "model" not in _cache:
+        _cache["model"] = json.loads(MODEL_PATH.read_text()) if MODEL_PATH.exists() else None
+    m = _cache["model"]
+    return None if m is None else model_probability(m, features(sigs))

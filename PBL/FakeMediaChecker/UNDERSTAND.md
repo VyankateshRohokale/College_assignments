@@ -113,7 +113,7 @@ Key pieces:
 ### `fmc/model.py` (optional ML, ~110 lines)
 - `features(sigs)`: turns the signals' raw numbers into a 7-number vector.
 - `train(n)`: builds a synthetic dataset, fits a `GradientBoostingClassifier`, measures held-out and cross-source
-  performance, writes `fmc/model/fmc_model.joblib` and `metrics.json`.
+  performance, writes `fmc/model/fmc_model.json` and `metrics.json`.
 - `predict_proba(sigs)`: loads the saved model once (cached) and returns a probability. Returns `None` if the model file is missing.
 
 ### `fmc/synth.py` (fake data factory, ~200 lines)
@@ -141,7 +141,7 @@ via `maybe_lookup`, which returns `None` unless somebody turns it on.
 `test_signals.py` checks the maths and behaviour (noisy-OR arithmetic, clone detected, untouched photo has no clone,
 Photoshop tag found, reference matching, hash survives resize, PNG skips JPEG signal, corrupt input raises, video works).
 `test_gui.py` checks the page, headers, uploads, bad extensions, fake images, size limit, filename never used,
-foreign Host and cross-site POST refused. `conftest.py` builds the demo images once per test run. 24 tests pass.
+foreign Host and cross-site POST refused. `conftest.py` builds the demo images once per test run. 26 tests pass.
 
 ### Scripts
 `run.sh` creates `.venv`, installs and starts the GUI. `run_demo.sh` runs `fmc demo` in the terminal, then starts

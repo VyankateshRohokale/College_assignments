@@ -120,7 +120,7 @@ Every finding has: `id`, `title`, `severity`, `file`, `line`, `contract`, `funct
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest        # 100 tests, about 6 seconds
+.venv/bin/python -m pytest        # 103 tests, about 6 seconds
 ```
 
 They cover the lexer and parser, a positive and a negative case for every detector, all 10 vulnerable

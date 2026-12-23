@@ -44,6 +44,7 @@ CASES = [
     ("SG006", False, wrap("mapping(address=>mapping(address=>bool)) operatorApprovals; function a(address o) public { operatorApprovals[msg.sender][o] = true; }")),
     ("SG006", False, wrap("bool init; address owner; function initialize(address o) public { require(!init); init = true; owner = o; }")),
     ("SG007", True, wrap("mapping(address=>uint) b; function t(address to, uint a) public { b[msg.sender] -= a; b[to] += a; }", "pragma solidity ^0.4.24;")),
+    ("SG007", True, wrap("mapping(address=>uint) b; function t(address to, uint a) public { require(b[msg.sender] - a >= 0); b[msg.sender] -= a; }", "pragma solidity ^0.6.0;")),
     ("SG007", False, wrap("mapping(address=>uint) b; function t(address to, uint a) public { b[msg.sender] -= a; b[to] += a; }")),
     ("SG007", False, wrap("using SafeMath for uint; mapping(address=>uint) b; function t(address to, uint a) public { b[to] = b[to].add(a); }", "pragma solidity ^0.4.24;")),
     ("SG007", False, wrap("mapping(address=>uint) b; function t(address to, uint a) public { require(b[msg.sender] >= a); require(b[to] + a >= b[to]); b[msg.sender] -= a; b[to] += a; }", "pragma solidity ^0.4.24;")),
@@ -88,6 +89,11 @@ def test_reentrancy_snippet_moves_update_above_call():
     (f,) = [x for x in scan_source(src, "t.sol", use_ml=False) if x.id == "SG001"]
     lines = [l.strip() for l in f.snippet.splitlines()]
     assert lines.index("b[msg.sender] -= a;") < next(i for i, l in enumerate(lines) if ".call{" in l)
+
+
+def test_patched_code_drops_the_comment_about_the_old_order():
+    f = next(f for f in scan_paths([SAMPLES / "vulnerable" / "EtherBank.sol"], use_ml=False).findings if f.id == "SG001")
+    assert "balances[msg.sender] -= amount;" in f.snippet and "too late" not in f.snippet
 
 
 def test_unchecked_call_snippet_adds_require():

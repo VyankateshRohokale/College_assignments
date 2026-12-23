@@ -47,9 +47,12 @@ def _dataset():
 
 def make_model(kind: str = DEFAULT_MODEL):
     if kind == "logreg":
-        return make_pipeline(
-            StandardScaler(), LogisticRegression(C=0.5, class_weight="balanced", max_iter=2000, random_state=0)
-        )
+        params = {"class_weight": "balanced", "max_iter": 2000, "random_state": 0}
+        try:
+            clf = LogisticRegression(alpha=2.0, **params)
+        except TypeError:  # scikit-learn before 1.10 calls the same setting C = 1/alpha
+            clf = LogisticRegression(C=0.5, **params)
+        return make_pipeline(StandardScaler(), clf)
     if kind == "gboost":
         return GradientBoostingClassifier(n_estimators=100, max_depth=2, random_state=0)
     if kind == "forest":

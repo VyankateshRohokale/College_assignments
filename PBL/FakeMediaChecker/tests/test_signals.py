@@ -1,4 +1,5 @@
 import io
+import json
 
 import numpy as np
 import pytest
@@ -75,6 +76,14 @@ def test_corrupt_input_raises():
         analyzer.analyze_image(b"this is not an image")
     with pytest.raises(analyzer.AnalysisError):
         analyzer.analyze("/no/such/file.jpg")
+
+
+def test_model_loads_and_keeps_its_trained_answers(demo):
+    # expected values come from the original scikit-learn model
+    m = json.loads(model.MODEL_PATH.read_text())
+    assert model.model_probability(m, [1, 5, .1, 0, 0, .1, .2]) == pytest.approx(0.333275, abs=1e-5)
+    assert model.model_probability(m, [1, 5, .1, 1, 7, .1, .2]) == pytest.approx(0.965185, abs=1e-5)
+    assert analyzer.analyze_image(demo / "edited_clone.jpg").model_probability is not None
 
 
 def test_verdict_bands():

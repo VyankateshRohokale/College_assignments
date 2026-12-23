@@ -595,7 +595,10 @@ class FunctionContext:
         out = []
         guarded: set[str] = set()  # state variables an earlier require/assert/if already range-checks
         for s in self.stmts:
-            if s.head in ("require", "assert", "if") and any(t.text in ("<", ">", "<=", ">=") for t in s.tokens):
+            comparisons = [i for i, t in enumerate(s.tokens) if t.text in ("<", ">", "<=", ">=")]
+            # `x - y >= 0` is always true for unsigned numbers, so it protects nothing
+            real = [i for i in comparisons if [t.text for t in s.tokens[i : i + 2]] != [">=", "0"]]
+            if s.head in ("require", "assert", "if") and real:
                 guarded |= {t.text for t in s.tokens if t.kind == "ident" and t.text in self.state_vars}
             if s.head in ("for", "require", "assert", "emit", "revert"):
                 continue

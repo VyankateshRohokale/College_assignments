@@ -32,7 +32,11 @@ def build_pipeline() -> Pipeline:
             ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)),
         ]
     )
-    clf = LogisticRegression(C=10, class_weight="balanced", max_iter=1000)
+    params = {"class_weight": "balanced", "max_iter": 1000}
+    try:
+        clf = LogisticRegression(alpha=0.1, **params)
+    except TypeError:  # scikit-learn before 1.10 calls the same setting C = 1/alpha
+        clf = LogisticRegression(C=10, **params)
     return Pipeline([("features", features), ("clf", clf)])
 
 

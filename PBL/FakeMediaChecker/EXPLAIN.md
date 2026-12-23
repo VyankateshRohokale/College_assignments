@@ -238,7 +238,7 @@ miss, and ordinary photos can score in the 30s. Measured on synthetic data our o
 modest: AUC about 0.6 to 0.7. That is why it says 'possible' and shows its reasoning."
 
 **2:20 to 2:45, safety and export.** "Local only, safe uploads, tested." Click *Download report (HTML)*.
-Mention the 24 automated tests (`python -m pytest -q`).
+Mention the 26 automated tests (`python -m pytest -q`).
 
 **2:45 to 3:00, close.** "Next steps: a real labelled dataset with the media department, robustness to
 rotated or scaled clones, and video-aware checks."

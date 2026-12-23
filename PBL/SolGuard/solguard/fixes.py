@@ -50,7 +50,8 @@ def reorder_effects_first(unit: SourceUnit, fn: Function, call: Statement, write
         return ""
     lines = unit.span(fn.line, fn.end_line)
     off = fn.line
-    moved = [l for l in wl]
+    # a comment on the moved line described the old order, so rebuild a one-line statement without it
+    moved = [_stmt_text(unit, write)] if w0 == w1 and "//" in wl[0] else wl
     keep = [(off + i, l) for i, l in enumerate(lines) if not (w0 <= off + i <= w1)]
     out: list[str] = []
     ind = _indent(unit.line_text(c0))

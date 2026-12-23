@@ -6,7 +6,7 @@ Ready-made test material is in `test_pack/`. The results below were measured by 
 ```
 PBL/
   SkillGuard/          ./run.sh  -> http://127.0.0.1:8765
-  FakeMediaChecker/    ./run.sh  -> http://127.0.0.1:8765
+  FakeMediaChecker/    ./run.sh  -> http://127.0.0.1:5000
   SolGuard/            ./run.sh  -> http://127.0.0.1:8765
   ReproCheck/          ./run.sh  -> http://127.0.0.1:8765
   test_pack/
@@ -15,7 +15,7 @@ PBL/
     contracts/         4 Solidity files for SolGuard
 ```
 
-All three use the same default port, so run **one at a time** (press Ctrl+C in the terminal to stop it),
+FakeMediaChecker uses port 5000. The other three share port 8765, so run those **one at a time** (press Ctrl+C in the terminal to stop it),
 or give each its own port: `skillguard gui --port 8761`, `solguard gui --port 8762`, `fmc serve --port 8763`, `reprocheck gui --port 8764`.
 
 ---
@@ -28,7 +28,7 @@ cd ~/Desktop/college_assignments/PBL/<ProjectName>
 ```
 `run.sh` creates the virtual environment, installs what is needed and opens the browser.
 Run the automatic tests any time with `.venv/bin/python -m pytest -q`
-(expected: SkillGuard 46 pass, FakeMediaChecker 24 pass, SolGuard 100 pass).
+(expected: SkillGuard 46 pass, FakeMediaChecker 26 pass, SolGuard 103 pass).
 
 ---
 
@@ -99,7 +99,7 @@ For the files in `test_pack/contracts/`, open one, copy its text, paste it into 
 | `01_PiggyBank_reentrancy.sol` | **SG001 Reentrancy at line 8** (payout happens before the balance is zeroed) |
 | `02_PiggyBank_fixed.sol` | **No findings.** Same contract with the order fixed |
 | `03_Treasury_no_access_control.sol` | Two **SG006 missing access control** findings (`setOwner`, `sweep`) |
-| `04_old_token_overflow.sol` | Only **SG009 floating pragma**. **The overflow bug is missed.** Known gap |
+| `04_old_token_overflow.sol` | **SG007 integer overflow** and SG009 floating pragma. The `require(x - amount >= 0)` check looks safe but is always true for unsigned numbers |
 
 Compare 01 and 02 side by side: that is the cleanest demo of "checks-effects-interactions".
 The built-in samples (dropdown) cover all ten detectors: reentrancy, tx.origin, unchecked calls, delegatecall,
@@ -152,7 +152,7 @@ scan it, then check that `/tmp/reprocheck_ran.txt` does **not** exist.
 
 - SkillGuard: line-by-line static analysis only; attacks split across lines or hidden in dependencies are missed; some false positives.
 - FakeMediaChecker: weak on splices from other photos and on video; roughly 1 in 5 authentic synthetic images was flagged by the secondary model.
-- SolGuard: heuristic, no data-flow tracking; the old-Solidity overflow in `04` is not reported; reentrancy only through low-level `.call`.
+- SolGuard: heuristic, no data-flow tracking; `unchecked {}` blocks are not analysed; reentrancy only through low-level `.call`.
 
 - ReproCheck: static and heuristic; it cannot prove a project runs, understands only Python and Jupyter, cannot judge whether the science is correct, and has not been measured on a large set of real research repositories. Single-file scans skip the project-level checks.
 
